@@ -1,0 +1,154 @@
+# =============================================================================
+# Configuração do Projeto — Projeto Prático CI/CD & Testes Automatizados
+# =============================================================================
+# Este arquivo centraliza as configurações do projeto com base nas diretrizes
+# definidas em AGENTS.md, documentação técnica e skills de automação.
+
+project:
+  name: projetoPratico
+  description: "Projeto prático da disciplina CI/CD Pipelines e Testes Automatizados (GFT)"
+  stack:
+    frontend: nextjs
+    backend: unknown
+    language: typescript
+    database: supabase
+    auth: clerk
+    deploy: vercel
+  version: 1.0.0
+
+# =============================================================================
+# API
+# =============================================================================
+api:
+  global_prefix: api/v1
+  backend_port: 3001
+  frontend_port: 3000
+  base_url:
+    development: http://localhost:3005/v1
+
+# =============================================================================
+# Testes (Playwright)
+# =============================================================================
+# Diretrizes de AGENTS.md e skill ci-cd-and-automation
+test:
+  runner: playwright
+  commands:
+    all: npx playwright test
+    ui: npx playwright test --ui
+    debug: npx playwright test --debug
+    report: npx playwright show-report
+  browser: chromium
+  artifacts:
+    directory: test-results
+    screenshots: true
+    traces: true
+    report: playwright-report
+  install: npx playwright install --with-deps chromium
+
+# =============================================================================
+# Pipeline CI/CD (GitHub Actions)
+# =============================================================================
+# Baseado na skill ci-cd-and-automation e AGENTS.md
+pipeline:
+  trigger:
+    branches:
+      - main
+    events:
+      - pull_request
+      - push
+
+  quality_gates:
+    - name: lint
+      command: npm run lint
+      required: true
+    - name: typecheck
+      command: npx tsc --noEmit
+      required: true
+    - name: unit_tests
+      command: npm test -- --coverage
+      required: true
+    - name: build
+      command: npm run build
+      required: true
+    - name: security_audit
+      command: npm audit --audit-level=high
+      required: false
+    - name: e2e
+      command: npx playwright test
+      required: true
+
+  environment:
+    node_version: "22"
+    os: ubuntu-latest
+    cache: npm
+
+  services:
+    postgres:
+      image: postgres:16
+      db: testdb
+      user: ci_user
+
+  validation:
+    local: act
+    required_approvals: 1
+    branch_protection: true
+    auto_merge: false
+
+# =============================================================================
+# Variáveis de Ambiente
+# =============================================================================
+env:
+  files:
+    local: .env
+    example: .env.example
+    test: .env.test
+  secrets:
+    - CONTEXT7_API_KEY
+    - STITCH_API_KEY
+    - VERCEL_API_TOKEN
+    - SUPABASE_ACCESS_TOKEN
+    - NEXT_PUBLIC_SUPABASE_URL
+    - NEXT_PUBLIC_SUPABASE_ANON_KEY
+    - DATABASE_URL
+    - DIRECT_URL
+    - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+    - CLERK_SECRET_KEY
+    - CLERK_JWT_KEY
+
+# =============================================================================
+# Versionamento
+# =============================================================================
+versioning:
+  commit_convention: tipo(escopo): mensagem
+  types:
+    - feat
+    - fix
+    - chore
+    - docs
+    - test
+    - refactor
+    - ci
+  strategy: git-flow
+
+# =============================================================================
+# Dependências Automatizadas (Dependabot)
+# =============================================================================
+dependabot:
+  enabled: true
+  ecosystem: npm
+  schedule: weekly
+  open_pr_limit: 5
+
+# =============================================================================
+# Monitoramento e Qualidade
+# =============================================================================
+quality:
+  definition_of_done:
+    - npx playwright test retorna zero
+    - Lint passa sem erros
+    - Typecheck passa sem erros
+    - Build completo sem falhas
+    - Workflows GitHub Actions validados
+  code_review:
+    required: true
+    min_approvals: 1
