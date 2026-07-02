@@ -58,11 +58,7 @@ export async function update(id: string, data: UpdateTaskInput, userId: string):
 
 export async function remove(id: string, userId: string): Promise<void> {
   const supabase = createServerClient();
-  const { error } = await supabase
-    .from('tasks')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', userId);
+  const { error } = await supabase.from('tasks').delete().eq('id', id).eq('user_id', userId);
 
   if (error) throw error;
 }
@@ -72,7 +68,11 @@ export interface ReorderItem {
   position: number;
 }
 
-export async function reorder(projectId: string, items: ReorderItem[], userId: string): Promise<void> {
+export async function reorder(
+  projectId: string,
+  items: ReorderItem[],
+  userId: string
+): Promise<void> {
   const supabase = createServerClient();
 
   const updates = items.map((item) => ({
@@ -80,15 +80,13 @@ export async function reorder(projectId: string, items: ReorderItem[], userId: s
     position: item.position,
   }));
 
-  const { error } = await supabase
-    .from('tasks')
-    .upsert(
-      updates.map((u) => ({
-        ...u,
-        project_id: projectId,
-        user_id: userId,
-      }))
-    );
+  const { error } = await supabase.from('tasks').upsert(
+    updates.map((u) => ({
+      ...u,
+      project_id: projectId,
+      user_id: userId,
+    }))
+  );
 
   if (error) throw error;
 }

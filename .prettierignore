@@ -1,0 +1,10 @@
+.next/
+node_modules/
+test-results/
+playwright-report/
+.agents/
+.opencode/
+openspec/
+docs/
+*.md
+config.yaml

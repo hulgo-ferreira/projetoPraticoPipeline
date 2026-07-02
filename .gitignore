@@ -1,2 +1,13 @@
 .env
 /node_modules
+/.next/
+/test-results/
+/playwright-report/
+/.vercel/
+
+# Playwright
+node_modules/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+nul

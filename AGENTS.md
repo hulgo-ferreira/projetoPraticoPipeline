@@ -130,3 +130,20 @@ Após **cada mudança substancial**, registre:
 3. **Sugestão de melhoria** — para o próprio AGENTS.md ou para o processo.
 
 Mantenha este ciclo curto: reflexão leve após cada tarefa, sem burocracia.
+
+---
+
+## 10. Lições Aprendidas (authentication-clerk)
+
+### O que foi feito
+Implementação completa de autenticação Clerk em Next.js 14: middleware, provider, auth pages, webhook para sync com Supabase, testes unitários e de integração.
+
+### Lições aprendidas
+1. **jsdom v27+ e ESM**: `@asamuzakjp/css-color@4.x` requer ESM (`@csstools/css-calc`), quebrando o ambiente `jsdom` no vitest com Node.js 20. Solução: downgrade para `jsdom@^25.0.0`.
+2. **vi.mock hoisting e closures**: `vi.mock()` factories são hoisted por cima de `const mockX = vi.fn()`. A factory captura a variável no TDZ (temporal dead zone), resultando em `undefined`. Solução: mockar apenas módulos externos, não o módulo local sob teste.
+3. **@testing-library/react peer deps**: `@testing-library/react@16` requer `@testing-library/dom` como peer dep explícita. `npm install --legacy-peer-deps` não instala peer deps automaticamente.
+4. **vitest include pattern**: Padrão `include: ['tests/**/*.test.ts']` não captura `.test.tsx`. Necessário adicionar explicitamente.
+5. **esbuild + jsx: preserve**: `tsconfig.json` com `jsx: "preserve"` faz esbuild não transformar JSX. Configurar `esbuild: { jsx: 'automatic' }` no `vitest.config.ts` resolve.
+
+### Sugestão de melhoria
+Adicionar ao `AGENTS.md` uma seção de "armadilhas conhecidas" com as soluções acima para acelerar futuras configurações de teste com vitest + jsdom + testing-library.

@@ -135,7 +135,10 @@ describe('tasks DAL', () => {
 
   describe('reorder', () => {
     it('batch updates task positions', async () => {
-      const items = [{ id: '1', position: 0 }, { id: '2', position: 1 }];
+      const items = [
+        { id: '1', position: 0 },
+        { id: '2', position: 1 },
+      ];
       const m = mockFrom();
       m.upsert.mockResolvedValue({ error: null });
 

@@ -41,7 +41,11 @@ export async function create(data: CreateProjectInput, userId: string): Promise<
   return project;
 }
 
-export async function update(id: string, data: UpdateProjectInput, userId: string): Promise<Project> {
+export async function update(
+  id: string,
+  data: UpdateProjectInput,
+  userId: string
+): Promise<Project> {
   const supabase = createServerClient();
   const { data: project, error } = await supabase
     .from('projects')
@@ -57,11 +61,7 @@ export async function update(id: string, data: UpdateProjectInput, userId: strin
 
 export async function remove(id: string, userId: string): Promise<void> {
   const supabase = createServerClient();
-  const { error } = await supabase
-    .from('projects')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', userId);
+  const { error } = await supabase.from('projects').delete().eq('id', id).eq('user_id', userId);
 
   if (error) throw error;
 }

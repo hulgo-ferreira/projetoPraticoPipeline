@@ -20,7 +20,9 @@ describe('Supabase server client', () => {
 describe('Supabase connection', () => {
   it('can connect and query database info', async () => {
     const client = createServerClient();
-    const { data, error } = await client.from('projects').select('count', { count: 'exact', head: true });
+    const { data, error } = await client
+      .from('projects')
+      .select('count', { count: 'exact', head: true });
 
     expect(error).toBeNull();
     expect(data).toBeDefined();
